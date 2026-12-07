@@ -1,0 +1,18 @@
+Insta Analytics 5.6.18
+
+- Atualiza a versão da extensão para 5.6.18.
+- Adiciona um observador GraphQL em MAIN world executado em document_start.
+- Observa respostas fetch e XMLHttpRequest de /api/graphql e só publica identidade quando data.user e data.viewer.user possuem o mesmo ID.
+- A identidade é compartilhada com o content script por um atributo no DOM e expira após cinco minutos.
+- A detecção tenta primeiro a identidade GraphQL capturada; mantém o endpoint autenticado anterior como fallback.
+- Não coleta cookies, cabeçalhos de autenticação, fb_dtsg, lsd ou tokens de sessão.
+
+Instalação:
+1. Faça backup da pasta extension atual.
+2. Extraia este ZIP.
+3. Substitua os arquivos da pasta extension pelos arquivos desta pasta.
+4. Abra chrome://extensions e clique em Atualizar na extensão.
+5. Recarregue instagram.com com Ctrl+Shift+R.
+6. Abra o próprio perfil e aguarde o carregamento; depois clique em Atualizar usuário.
+
+Observação: a alteração passou por validação sintática e do manifest, mas precisa ser testada em uma sessão real do Instagram.

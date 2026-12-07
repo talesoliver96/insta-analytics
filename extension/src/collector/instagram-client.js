@@ -151,7 +151,45 @@ window.InstaAnalytics = window.InstaAnalytics || {};
     );
   }
 
+  function readCapturedGraphqlIdentity() {
+    try {
+      const raw = document.documentElement?.getAttribute("data-ia-graphql-identity");
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      const capturedAt = Number(parsed.capturedAt || 0);
+      const username = window.InstaAnalytics.normalizeAccountKey?.(parsed.username || "") || "";
+      const userId = String(parsed.userId || "");
+      if (!username || !userId || !Number.isFinite(capturedAt) || Date.now() - capturedAt > 5 * 60 * 1000 || capturedAt > Date.now() + 30 * 1000) return null;
+      return {
+        userId,
+        username,
+        fullName: String(parsed.fullName || ""),
+        profilePic: String(parsed.profilePic || ""),
+        isPrivate: Boolean(parsed.isPrivate),
+        isVerified: Boolean(parsed.isVerified),
+        followerCount: parsed.followerCount == null ? null : Number(parsed.followerCount),
+        followingCount: parsed.followingCount == null ? null : Number(parsed.followingCount)
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
   async function detectCurrentInstagramAccountImpl() {
+    const captured = readCapturedGraphqlIdentity();
+    if (captured) {
+      const profileInfo = {
+        username: captured.username,
+        fullName: captured.fullName,
+        profilePic: captured.profilePic,
+        isPrivate: captured.isPrivate,
+        isVerified: captured.isVerified,
+        followerCount: captured.followerCount,
+        followingCount: captured.followingCount
+      };
+      return { userId: captured.userId, username: captured.username, ...profileInfo, profileInfo };
+    }
+
     const data = await requestJson(
       "https://www.instagram.com/api/v1/accounts/edit/web_form_data/",
       "detecção da conta atual"
